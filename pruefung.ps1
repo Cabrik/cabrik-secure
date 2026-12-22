@@ -30,6 +30,9 @@
 #
 #     .\pruefung.ps1
 #     .\pruefung.ps1 -Schnell    # ohne cargo deny (spart den Netzabruf)
+#
+# Am Ende ein Hinweis, wenn `target/` zu groß geworden ist; aufgeräumt wird
+# mit `.\aufraeumen.ps1`.
 
 param(
     [switch]$Schnell
@@ -133,6 +136,11 @@ if (-not $Schnell) {
 }
 
 Set-Location $wurzel
+
+# Was das Bauen liegen lässt (`aufraeumen.ps1`). Nur ein Hinweis: Von
+# selbst wird nicht aufgeräumt, sonst dauerte der nächste Lauf Minuten
+# länger.
+& (Join-Path $wurzel "aufraeumen.ps1") -Hinweis
 
 Write-Host ""
 if ($fehler.Count -eq 0) {

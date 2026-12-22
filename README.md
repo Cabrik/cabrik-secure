@@ -93,7 +93,8 @@ Voraussetzungen: [Rust](https://rustup.rs) (die Fassung steht in
 
 ```bash
 # Nur den quelloffenen Kern prüfen — braucht kein Node:
-cargo test -p cabrik-core -p cabrik-metadata -p cabrik-shred \n           -p cabrik-ablage -p cabrik-speicher
+cargo test -p cabrik-core -p cabrik-metadata -p cabrik-shred \
+           -p cabrik-ablage -p cabrik-speicher
 
 # Alles, wie es die CI tut:
 cargo clippy --workspace --all-targets --locked -- -D warnings
@@ -105,6 +106,14 @@ Unter Windows tut es dasselbe in einem Aufruf:
 
 ```powershell
 .\pruefung.ps1
+```
+
+Was beim Bauen liegen bleibt, räumt Cargo nie selbst weg; `target/` wächst
+mit jeder neuen Fassung einer Abhängigkeit. `pruefung.ps1` sagt am Ende,
+wenn es zu viel wird, und dann:
+
+```powershell
+.\aufraeumen.ps1
 ```
 
 Unter Linux braucht die Fensterhülle Systempakete für WebKit und GTK; die

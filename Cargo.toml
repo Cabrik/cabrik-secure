@@ -214,5 +214,39 @@ opt-level = 3
 [profile.dev.package.cabrik-core]
 opt-level = 3
 
+# Weniger Debug-Information im Testbau — für den Platz auf der Platte.
+#
+# # Warum
+#
+# Ein frischer Bau von Clippy und allen Tests belegte 5,4 GiB, davon
+# 2,3 GiB `.pdb`-Dateien: Jede der 53 Testdateien trug die volle
+# Debug-Information von Tauri und den Windows-Bindungen in sich. Gemessen
+# am 22.12.2026 unter Windows, jeweils frisch:
+#
+# | Einstellung                                 | `target/` | Dauer |
+# |---------------------------------------------|-----------|-------|
+# | wie bisher, volle Debug-Information         | 5,4 GiB   | 200 s |
+# | Abhängigkeiten ohne                         | 3,4 GiB   | 146 s |
+# | dazu die eigenen Kisten nur mit Zeilen      | 2,8 GiB   | 145 s |
+#
+# Das ist die letzte Zeile. Weil Cargo alte Stände nie löscht, wächst
+# `target/` trotzdem — dafür gibt es `aufraeumen.ps1`.
+#
+# # Was bleibt
+#
+# Datei und Zeile, in jeder Panikmeldung und in jedem Backtrace, auch für
+# eingebettete Funktionen. Es fehlen Variablen und Typen für einen
+# Debugger, den hier niemand benutzt. Wer ihn für die eigenen Kisten
+# braucht, setzt für die Sitzung `CARGO_PROFILE_DEV_DEBUG=true`.
+#
+# # Warum `package."*"` hier geht
+#
+# Oben ging es schief, weil `opt-level` für alle Abhängigkeiten MEHR
+# erzeugte. Das hier erzeugt weniger.
+[profile.dev]
+debug = "line-tables-only"
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
 overflow-checks = true    # auch im Release: lieber Abbruch als stiller Überlauf
