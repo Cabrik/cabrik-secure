@@ -182,6 +182,12 @@ In dieser Reihenfolge, weil jeder Schritt den nächsten erst sinnvoll macht:
 
 ## Zuletzt erledigt
 
+**22.12.2026** — Einzelheiten im Verlauf, 5.7:
+
+- **Platz auf der Platte.** `target/` war auf 20,5 GiB gewachsen. Der
+  Testbau braucht frisch jetzt 2,8 statt 5,4 GiB, `aufraeumen.ps1` räumt
+  weg, was liegen bleibt, und `pruefung.ps1` sagt ab 10 GiB Bescheid
+
 **29.10.2026** — Einzelheiten im Verlauf, 5.7:
 
 - **Große Dateien, Schritt 1: der Kern** verschlüsselt und öffnet

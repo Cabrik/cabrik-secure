@@ -3441,6 +3441,18 @@ mod pruefungen {
 
     // -- Der Speichertest (`spec/grosse-dateien.md` §9) --------------------
 
+    /// Räumt einen Testordner weg, sobald er aus dem Gültigkeitsbereich
+    /// fällt — auch wenn der Test vorher an einem `assert!` scheitert. Sonst
+    /// blieben drei Gibibyte unter `%TEMP%` liegen, bis er das nächste Mal
+    /// läuft.
+    struct Wegraeumen(PathBuf);
+
+    impl Drop for Wegraeumen {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
     /// Füllt `puffer` aus `quelle`, so weit es geht. Gibt zurück, wie viel.
     fn fuelle(quelle: &mut impl std::io::Read, puffer: &mut [u8]) -> usize {
         let mut n = 0;
@@ -3462,7 +3474,8 @@ mod pruefungen {
     ///
     /// **Allein im Prozess.** Die Spitze zählt alles, was nebenher läuft;
     /// deshalb `#[ignore]`, und die CI startet ihn eigens (`pruefung.yml`,
-    /// „Speichertest“). Er braucht drei Gibibyte auf der Platte.
+    /// „Speichertest“). Er braucht drei Gibibyte auf der Platte und gibt sie
+    /// auch dann zurück, wenn er scheitert ([`Wegraeumen`]).
     #[test]
     #[ignore = "braucht einen eigenen Prozess und drei GiB Platz; die CI startet ihn eigens"]
     fn der_speicher_bleibt_konstant() {
@@ -3472,6 +3485,9 @@ mod pruefungen {
         const SCHRANKE: u64 = 128 * 1024 * 1024;
 
         let o = ordner("speichertest");
+        // Zuerst angelegt, also zuletzt fallen gelassen: Bis dahin sind alle
+        // Dateien darin geschlossen, was Windows zum Löschen verlangt.
+        let _weg = Wegraeumen(o.clone());
         let quelle = o.join("urlaub.mp4");
         {
             // Die Vorlage mit Ortsangabe, dahinter ein Gibibyte Bilddaten —
@@ -3569,7 +3585,6 @@ mod pruefungen {
             versatz = versatz.saturating_add(n as u64);
         }
         assert_eq!(versatz, laenge);
-        let _ = std::fs::remove_dir_all(&o);
 
         assert!(
             nachher.saturating_sub(vorher) <= SCHRANKE,

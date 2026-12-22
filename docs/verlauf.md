@@ -2703,6 +2703,28 @@ eine Cloud-Ablage in den Browser der Sandbox.
       → die Seite für Tester sagt bei den Grenzen, was bei zu wenig
         Speicher geschieht: „Zu groß zum Bereinigen“, und das Original
         nur mit Haken
+- [x] **Platz auf der Platte** (22.12.). `target/` war auf 20,5 GiB
+      gewachsen: Cargo löscht alte Stände nie, darunter lagen 32 Fassungen
+      von `cabrik_core` und 454 inkrementelle Stände. Ein frischer Bau von
+      Clippy und allen Tests brauchte 5,4 GiB, davon 2,3 GiB `.pdb`
+      → im Testbau keine Debug-Information für Abhängigkeiten, für die
+        eigenen Kisten nur Zeilen: frisch 2,8 GiB statt 5,4 GiB, 145 s
+        statt 200 s; nach einem vollen `pruefung.ps1` 3,2 GiB.
+        Panikmeldungen und Backtraces nennen weiter Datei und Zeile
+      → `aufraeumen.ps1` räumt `target/`, `fuzz/target/` und die
+        Testordner unter `%TEMP%` weg; `pruefung.ps1` weist ab 10 GiB
+        darauf hin. Nicht angefasst: `node_modules/`, `.venv/`, `gen/`,
+        `%APPDATA%\CabrikSecure`
+      → der Speichertest räumt seine Gibibytes jetzt auch weg, wenn er
+        scheitert. Gegengeprüft: Ohne den Wächter blieben nach einem
+        Fehlschlag 1,1 GiB unter `%TEMP%` liegen
+      → geprüft und unauffällig: Das Programm schreibt keine Protokolle.
+        Auf GitHub liegen 13 Artefakte unter 1 MiB; die Caches (3,6 GiB,
+        die meisten von Dependabot-PRs) räumt GitHub nach sieben Tagen
+        ohne Zugriff selbst weg
+      → nebenbei: Im README stand seit August ein `\n` statt eines
+        Zeilenumbruchs; der erste Befehl unter „Bauen“ scheiterte beim
+        Kopieren
 
 **Und der Rahmen, festgehalten am 26.10.:** Cabrik bleibt bis zum Ende
 einer Alpha mit Kollegen und Freunden ein privates Projekt, mit dem Ziel,
